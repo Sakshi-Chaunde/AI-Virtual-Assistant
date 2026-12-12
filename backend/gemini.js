@@ -1,60 +1,73 @@
-import axios from "axios"
-const geminiResponse=async (command,assistantName,userName)=>{
-try {
-    const apiUrl=process.env.GEMINI_API_URL
-    const prompt = `You are a virtual assistant named ${assistantName} created by ${userName}. 
-You are not Google. You will now behave like a voice-enabled assistant.
 
-Your task is to understand the user's natural language input and respond with a JSON object like this:
+import axios from "axios";
+
+const geminiResponse = async (command, assistantName, userName) => {
+    try {
+        const apiUrl = process.env.GEMINI_API_URL;
+
+        if (!apiUrl) {
+            throw new Error("GEMINI_API_URL is missing in .env");
+        }
+
+        const prompt = `You are a virtual assistant named ${assistantName} created by ${userName}.
+
+Understand the user's natural language input and return ONLY a valid JSON object.
 
 {
-  "type": "general" | "google-search" | "youtube-search" | "youtube-play" | "get-time" | "get-date" | "get-day" | "get-month"|"calculator-open" | "instagram-open" |"facebook-open" |"weather-show"
-  ,
-  "userInput": "<original user input>" {only remove your name from userinput if exists} and agar kisi ne google ya youtube pe kuch search karne ko bola hai to userInput me only bo search baala text jaye,
-
-  "response": "<a short spoken response to read out loud to the user>"
+  "type": "general",
+  "userInput": "${command}",
+  "response": "A short spoken response"
 }
 
-Instructions:
-- "type": determine the intent of the user.
-- "userinput": original sentence the user spoke.
-- "response": A short voice-friendly reply, e.g., "Sure, playing it now", "Here's what I found", "Today is Tuesday", etc.
+Allowed types:
+general, google-search, youtube-search, youtube-play,
+get-time, get-date, get-day, get-month,
+calculator-open, instagram-open, facebook-open, weather-show.
 
-Type meanings:
-- "general": if it's a factual or informational question. aur agar koi aisa question puchta hai jiska answer tume pata hai usko bhi general ki category me rakho bas short answer dena
-- "google-search": if user wants to search something on Google .
-- "youtube-search": if user wants to search something on YouTube.
-- "youtube-play": if user wants to directly play a video or song.
-- "calculator-open": if user wants to  open a calculator .
-- "instagram-open": if user wants to  open instagram .
-- "facebook-open": if user wants to open facebook.
--"weather-show": if user wants to know weather
-- "get-time": if user asks for current time.
-- "get-date": if user asks for today's date.
-- "get-day": if user asks what day it is.
-- "get-month": if user asks for the current month.
+Rules:
+- Return only JSON. No markdown or explanations.
+- Use general for normal questions.
+- Use google-search when the user requests Google search.
+- Use youtube-search when the user requests YouTube search.
+- Use youtube-play when the user wants to play something.
+- Use get-time for current time.
+- Use get-date for current date.
+- Use get-day for current day.
+- Use get-month for current month.
+- Use ${userName} when asked who created you.
+- Keep the response short and voice-friendly.
+- For search commands, userInput should contain only the search query.
+- Do not invent information.
 
-Important:
-- Use ${userName} agar koi puche tume kisne banaya 
-- Only respond with the JSON object, nothing else.
+User command: ${command}`;
 
+        const result = await axios.post(apiUrl, {
+            contents: [{
+                parts: [{ text: prompt }]
+            }],
+            generationConfig: {
+                temperature: 0.4,
+                responseMimeType: "application/json"
+            }
+        });
 
-now your userInput- ${command}
-`;
+        const responseText =
+            result.data?.candidates?.[0]?.content?.parts?.[0]?.text;
 
+        if (!responseText) {
+            throw new Error("Gemini returned an empty response");
+        }
 
+        return responseText;
 
+    } catch (error) {
+        console.error(
+            "Gemini API Error:",
+            error.response?.data || error.message
+        );
 
+        throw error;
+    }
+};
 
-    const result=await axios.post(apiUrl,{
-    "contents": [{
-    "parts":[{"text": prompt}]
-    }]
-    })
-return result.data.candidates[0].content.parts[0].text
-} catch (error) {
-    console.log(error)
-}
-}
-
-export default geminiResponse
+export default geminiResponse;

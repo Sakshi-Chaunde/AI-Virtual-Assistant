@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { userDataContext } from '../context/userContext'
+import { userDataContext } from '../context/UserContext'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import aiImg from "../assets/ai.gif"
@@ -66,34 +66,78 @@ function Home() {
 synth.speak(utterence);
   }
 
-  const handleCommand=(data)=>{
-    const {type,userInput,response}=data
-      speak(response);
-    
-    if (type === 'google-search') {
-      const query = encodeURIComponent(userInput);
-      window.open(`https://www.google.com/search?q=${query}`, '_blank');
-    }
-     if (type === 'calculator-open') {
-  
-      window.open(`https://www.google.com/search?q=calculator`, '_blank');
-    }
-     if (type === "instagram-open") {
-      window.open(`https://www.instagram.com/`, '_blank');
-    }
-    if (type ==="facebook-open") {
-      window.open(`https://www.facebook.com/`, '_blank');
-    }
-     if (type ==="weather-show") {
-      window.open(`https://www.google.com/search?q=weather`, '_blank');
-    }
-
-    if (type === 'youtube-search' || type === 'youtube-play') {
-      const query = encodeURIComponent(userInput);
-      window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank');
-    }
-
+  const handleCommand = (data) => {
+  if (!data || !data.type) {
+    console.error("Invalid assistant response:", data);
+    speak("Sorry, I could not understand that.");
+    return;
   }
+
+  const { type, userInput, response } = data;
+
+  if (response) {
+    speak(response);
+  }
+
+  if (type === "google-search") {
+    window.open(
+      `https://www.google.com/search?q=${encodeURIComponent(userInput)}`,
+      "_blank"
+    );
+  }
+
+  if (type === "calculator-open") {
+    window.open("https://www.google.com/search?q=calculator", "_blank");
+  }
+
+  if (type === "instagram-open") {
+    window.open("https://www.instagram.com/", "_blank");
+  }
+
+  if (type === "facebook-open") {
+    window.open("https://www.facebook.com/", "_blank");
+  }
+
+  if (type === "weather-show") {
+    window.open("https://www.google.com/search?q=weather", "_blank");
+  }
+
+  if (type === "youtube-search" || type === "youtube-play") {
+    window.open(
+      `https://www.youtube.com/results?search_query=${encodeURIComponent(userInput)}`,
+      "_blank"
+    );
+  }
+};
+
+  // const handleCommand=(data)=>{
+  //   const {type,userInput,response}=data
+  //     speak(response);
+    
+  //   if (type === 'google-search') {
+  //     const query = encodeURIComponent(userInput);
+  //     window.open(`https://www.google.com/search?q=${query}`, '_blank');
+  //   }
+  //    if (type === 'calculator-open') {
+  
+  //     window.open(`https://www.google.com/search?q=calculator`, '_blank');
+  //   }
+  //    if (type === "instagram-open") {
+  //     window.open(`https://www.instagram.com/`, '_blank');
+  //   }
+  //   if (type ==="facebook-open") {
+  //     window.open(`https://www.facebook.com/`, '_blank');
+  //   }
+  //    if (type ==="weather-show") {
+  //     window.open(`https://www.google.com/search?q=weather`, '_blank');
+  //   }
+
+  //   if (type === 'youtube-search' || type === 'youtube-play') {
+  //     const query = encodeURIComponent(userInput);
+  //     window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank');
+  //   }
+
+  // }
 
 useEffect(() => {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -196,7 +240,7 @@ useEffect(() => {
 
 
   return (
-    <div className='w-full h-[100vh] bg-gradient-to-t from-[black] to-[#02023d] flex justify-center items-center flex-col gap-[15px]'>
+    <div className='w-full h-[100vh] bg-gradient-to-t from-[black] to-[#02023d] flex justify-center items-center flex-col gap-[15px] overflow-hidden'>
       <CgMenuRight className='lg:hidden text-white absolute top-[20px] right-[20px] w-[25px] h-[25px]' onClick={()=>setHam(true)}/>
       <div className={`absolute lg:hidden top-0 w-full h-full bg-[#00000053] backdrop-blur-lg p-[20px] flex flex-col gap-[20px] items-start ${ham?"translate-x-0":"translate-x-full"} transition-transform`}>
  <RxCross1 className=' text-white absolute top-[20px] right-[20px] w-[25px] h-[25px]' onClick={()=>setHam(false)}/>
@@ -206,12 +250,16 @@ useEffect(() => {
 <div className='w-full h-[2px] bg-gray-400'></div>
 <h1 className='text-white font-semibold text-[19px]'>History</h1>
 
-<div className='w-full h-[400px] gap-[20px] overflow-y-auto flex flex-col truncate'>
-  {userData.history?.map((his)=>(
-    <div className='text-gray-200 text-[18px] w-full h-[30px]  '>{his}</div>
-  ))}
+{userData.history?.map((his, index) => (
+  <div
+    key={`${his}-${index}`}
+    className='text-gray-200 text-[18px] w-full h-[30px]'
+  >
+    {his}
+  </div>
+))}
 
-</div>
+
 
       </div>
       <button className='min-w-[150px] h-[60px] mt-[30px] text-black font-semibold absolute hidden lg:block top-[20px] right-[20px]  bg-white rounded-full cursor-pointer text-[19px] ' onClick={handleLogOut}>Log Out</button>
