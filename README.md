@@ -66,7 +66,7 @@ Sakshi Chaunde
 ![Home Page](screenshots/SignUpPage.png)
 
 ### 2. Sign In Page
-![Sign In Page](screenshots/signInPage.png)
+![Sign In Page](screenshots/SignInPage.png)
 
 ### 3. Customize Assistant
 ![Customize Assistant](screenshots/CustomizePage.png)
